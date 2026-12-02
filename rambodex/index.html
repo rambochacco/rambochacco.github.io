@@ -276,25 +276,27 @@ footer{text-align:center;color:var(--muted);font-size:13px}
 <script>
 (function(){
   const T={en:{btn:"Install app",ios:"To install: tap Share, then “Add to Home Screen”.",sam:"To install: tap the menu (three lines), then “Add page to” → “Home screen”.",
-             other:"To install: open your browser menu and choose “Install app” or “Add to Home screen”.",done:"Installed! Open Rambodex from your home screen."},
+             other:"To install: open your browser menu and choose “Install app” or “Add to Home screen”.",inapp:"This app’s built-in browser can’t install apps. Tap ⋯ (top right) → “Open in external browser”, then tap Install app there.",done:"Installed! Open Rambodex from your home screen."},
            de:{btn:"App installieren",ios:"So installierst du: Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.",sam:"So installierst du: Tippe auf das Menü (drei Striche), dann „Seite hinzufügen zu“ → „Startbildschirm“.",
-             other:"So installierst du: Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",done:"Installiert! Öffne Rambodex über deinen Home-Bildschirm."}};
+             other:"So installierst du: Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",inapp:"Der Browser in dieser App kann keine Apps installieren. Tippe auf ⋯ (oben rechts) → „Im externen Browser öffnen“ und dann dort auf App installieren.",done:"Installiert! Öffne Rambodex über deinen Home-Bildschirm."}};
   const box=document.getElementById("inst"),btn=document.getElementById("instBtn"),tip=document.getElementById("instTip");
   const t=k=>(T[document.documentElement.lang]||T.en)[k];
   const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const sam=/SamsungBrowser/i.test(navigator.userAgent);
+  const inapp=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Twitter|Line\//i.test(navigator.userAgent);
   let deferred=null,tipKey=null;
   function label(){btn.textContent=t("btn");if(tipKey&&!tip.hidden)tip.textContent=t(tipKey);}
   function showTip(k){tipKey=k;tip.hidden=false;tip.textContent=t(k);}
   if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
   if(standalone)return;
   box.hidden=false;label();
+  if(inapp)showTip("inapp");
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;});
   btn.addEventListener("click",async()=>{
     if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;
       if(r&&r.outcome==="accepted"){btn.hidden=true;showTip("done");}return;}
-    showTip(ios?"ios":sam?"sam":"other");});
+    showTip(inapp?"inapp":ios?"ios":sam?"sam":"other");});
   window.addEventListener("appinstalled",()=>{btn.hidden=true;showTip("done");});
   document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setTimeout(label,0)));
 })();
