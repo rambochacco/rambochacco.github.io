@@ -275,23 +275,27 @@ footer{text-align:center;color:var(--muted);font-size:13px}
 </script>
 <script>
 (function(){
-  const T={en:{btn:"Install app",ios:"To install: tap Share, then “Add to Home Screen”.",done:"Installed! Open Rambodex from your home screen."},
-           de:{btn:"App installieren",ios:"So installierst du: Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.",done:"Installiert! Öffne Rambodex über deinen Home-Bildschirm."}};
+  const T={en:{btn:"Install app",ios:"To install: tap Share, then “Add to Home Screen”.",sam:"To install: tap the menu (three lines), then “Add page to” → “Home screen”.",
+             other:"To install: open your browser menu and choose “Install app” or “Add to Home screen”.",done:"Installed! Open Rambodex from your home screen."},
+           de:{btn:"App installieren",ios:"So installierst du: Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.",sam:"So installierst du: Tippe auf das Menü (drei Striche), dann „Seite hinzufügen zu“ → „Startbildschirm“.",
+             other:"So installierst du: Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",done:"Installiert! Öffne Rambodex über deinen Home-Bildschirm."}};
   const box=document.getElementById("inst"),btn=document.getElementById("instBtn"),tip=document.getElementById("instTip");
   const t=k=>(T[document.documentElement.lang]||T.en)[k];
   const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  let deferred=null,mode=null;
-  function label(){btn.textContent=t("btn");if(mode==="ios"&&!tip.hidden)tip.textContent=t("ios");}
+  const sam=/SamsungBrowser/i.test(navigator.userAgent);
+  let deferred=null,tipKey=null;
+  function label(){btn.textContent=t("btn");if(tipKey&&!tip.hidden)tip.textContent=t(tipKey);}
+  function showTip(k){tipKey=k;tip.hidden=false;tip.textContent=t(k);}
   if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
   if(standalone)return;
-  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;mode="prompt";box.hidden=false;label();});
-  if(ios){mode="ios";box.hidden=false;label();}
+  box.hidden=false;label();
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;});
   btn.addEventListener("click",async()=>{
-    if(mode==="prompt"&&deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;
-      if(r&&r.outcome==="accepted"){btn.hidden=true;tip.hidden=false;tip.textContent=t("done");}}
-    else if(mode==="ios"){tip.hidden=false;tip.textContent=t("ios");}});
-  window.addEventListener("appinstalled",()=>{btn.hidden=true;tip.hidden=false;tip.textContent=t("done");});
+    if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;
+      if(r&&r.outcome==="accepted"){btn.hidden=true;showTip("done");}return;}
+    showTip(ios?"ios":sam?"sam":"other");});
+  window.addEventListener("appinstalled",()=>{btn.hidden=true;showTip("done");});
   document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setTimeout(label,0)));
 })();
 </script>
