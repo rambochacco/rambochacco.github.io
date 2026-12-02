@@ -91,6 +91,12 @@ td.flip{animation:flip .35s ease both}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 .stats div{background:#0f0b1c;border:1px solid var(--line);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats b{font:700 24px var(--display);line-height:1.1;font-variant-numeric:tabular-nums}
+.game{position:relative}
+.lang{position:absolute;top:12px;right:12px;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{background:transparent;border:0;color:var(--muted);font:700 12px var(--display);letter-spacing:.06em;padding:5px 9px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.lang button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.game h2{margin-top:22px!important}
 .reset{background:none;border:0;color:var(--muted);font:600 12px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 8px}
 .reset.armed{color:var(--red)}
 .reset:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
@@ -124,16 +130,17 @@ footer{text-align:center;color:var(--muted);font-size:13px}
   </nav>
 
   <section class="game" aria-labelledby="gt">
-    <h2 id="gt">DAILY POKÉMON WORDLE</h2>
-    <p>Guess today's Pokémon from all 9 generations — Megas, regional, Gigantamax and other forms count as guesses too. Each guess shows how close you are.</p>
-    <div class="stats" aria-label="Your stats"><div><b id="stStreak">0</b><span>Day streak</span></div><div><b id="stBest">0</b><span>Best streak</span></div><div><b id="stWins">0</b><span>Solved</span></div></div>
+    <div class="lang" role="group" aria-label="Language / Sprache"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="de" aria-pressed="false">DE</button></div>
+    <h2 id="gt" data-i="title">DAILY POKÉMON WORDLE</h2>
+    <p data-i="intro">Guess today's Pokémon from all 9 generations — Megas, regional, Gigantamax and other forms count as guesses too. Each guess shows how close you are.</p>
+    <div class="stats" aria-label="Your stats"><div><b id="stStreak">0</b><span data-i="sStreak">Day streak</span></div><div><b id="stBest">0</b><span data-i="sBest">Best streak</span></div><div><b id="stWins">0</b><span data-i="sWins">Solved</span></div></div>
     <form class="guess" id="form" autocomplete="off">
       <input id="inp" type="text" placeholder="Type a Pokémon…" aria-label="Pokémon name" aria-autocomplete="list" aria-controls="sugg">
-      <button class="btn" type="submit">GUESS</button>
+      <button class="btn" type="submit" data-i="guessBtn">GUESS</button>
       <ul class="sugg" id="sugg" role="listbox" hidden></ul>
     </form>
     <div class="msg" id="msg" role="status"></div>
-    <div class="tbl"><table><thead><tr><th>Pokémon</th><th>Type 1</th><th>Type 2</th><th>Gen</th><th>Stage</th><th>Height</th><th>Weight</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th data-i="hName">Pokémon</th><th data-i="hT1">Type 1</th><th data-i="hT2">Type 2</th><th data-i="hGen">Gen</th><th data-i="hStage">Stage</th><th data-i="hH">Height</th><th data-i="hW">Weight</th></tr></thead><tbody id="rows"></tbody></table></div>
     <div class="count" id="count"></div>
     <div class="acts"><button class="btn ghost" type="button" id="give">Give up</button><button class="btn ghost new" type="button" id="newp">New Pokémon</button></div>
     <button class="reset" type="button" id="resetStats">Reset streaks &amp; solved</button>
@@ -155,6 +162,31 @@ footer{text-align:center;color:var(--muted);font-size:13px}
   FORMS.split(" ; ").forEach(e=>{const [n,sid,ty,g,h,w]=e.split("|"),b=DEX[sid-1];
     DEX.push({num:+sid,name:n,t1:T[ty[0]],t2:ty[1]?T[ty[1]]:"None",gen:+g,stage:b.stage,cls:b.cls,h:+h,w:w===""?null:+w,
       key:n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")});});
+  const DEN="Bisasam|Bisaknosp|Bisaflor|Glumanda|Glutexo|Glurak|Schiggy|Schillok|Turtok|Raupy|Safcon|Smettbo|Hornliu|Kokuna|Bibor|Taubsi|Tauboga|Tauboss|Rattfratz|Rattikarl|Habitak|Ibitak|Rettan|Arbok|Pikachu|Raichu|Sandan|Sandamer|Nidoran♀|Nidorina|Nidoqueen|Nidoran♂|Nidorino|Nidoking|Piepi|Pixi|Vulpix|Vulnona|Pummeluff|Knuddeluff|Zubat|Golbat|Myrapla|Duflor|Giflor|Paras|Parasek|Bluzuk|Omot|Digda|Digdri|Mauzi|Snobilikat|Enton|Entoron|Menki|Rasaff|Fukano|Arkani|Quapsel|Quaputzi|Quappo|Abra|Kadabra|Simsala|Machollo|Maschock|Machomei|Knofensa|Ultrigaria|Sarzenia|Tentacha|Tentoxa|Kleinstein|Georok|Geowaz|Ponita|Gallopa|Flegmon|Lahmus|Magnetilo|Magneton|Porenta|Dodu|Dodri|Jurob|Jugong|Sleima|Sleimok|Muschas|Austos|Nebulak|Alpollo|Gengar|Onix|Traumato|Hypno|Krabby|Kingler|Voltobal|Lektrobal|Owei|Kokowei|Tragosso|Knogga|Kicklee|Nockchan|Schlurp|Smogon|Smogmog|Rihorn|Rizeros|Chaneira|Tangela|Kangama|Seeper|Seemon|Goldini|Golking|Sterndu|Starmie|Pantimos|Sichlor|Rossana|Elektek|Magmar|Pinsir|Tauros|Karpador|Garados|Lapras|Ditto|Evoli|Aquana|Blitza|Flamara|Porygon|Amonitas|Amoroso|Kabuto|Kabutops|Aerodactyl|Relaxo|Arktos|Zapdos|Lavados|Dratini|Dragonir|Dragoran|Mewtu|Mew|Endivie|Lorblatt|Meganie|Feurigel|Igelavar|Tornupto|Karnimani|Tyracroc|Impergator|Wiesor|Wiesenior|Hoothoot|Noctuh|Ledyba|Ledian|Webarak|Ariados|Iksbat|Lampi|Lanturn|Pichu|Pii|Fluffeluff|Togepi|Togetic|Natu|Xatu|Voltilamm|Waaty|Ampharos|Blubella|Marill|Azumarill|Mogelbaum|Quaxo|Hoppspross|Hubelupf|Papungha|Griffel|Sonnkern|Sonnflora|Yanma|Felino|Morlord|Psiana|Nachtara|Kramurx|Laschoking|Traunfugil|Icognito|Woingenau|Girafarig|Tannza|Forstellka|Dummisel|Skorgla|Stahlos|Snubbull|Granbull|Baldorfish|Scherox|Pottrott|Skaraborn|Sniebel|Teddiursa|Ursaring|Schneckmag|Magcargo|Quiekel|Keifel|Corasonn|Remoraid|Octillery|Botogel|Mantax|Panzaeron|Hunduster|Hundemon|Seedraking|Phanpy|Donphan|Porygon2|Damhirplex|Farbeagle|Rabauz|Kapoera|Kussilla|Elekid|Magby|Miltank|Heiteira|Raikou|Entei|Suicune|Larvitar|Pupitar|Despotar|Lugia|Ho-Oh|Celebi|Geckarbor|Reptain|Gewaldro|Flemmli|Jungglut|Lohgock|Hydropi|Moorabbel|Sumpex|Fiffyen|Magnayen|Zigzachs|Geradaks|Waumpel|Schaloko|Papinella|Panekon|Pudox|Loturzel|Lombrero|Kappalores|Samurzel|Blanas|Tengulist|Schwalbini|Schwalboss|Wingull|Pelipper|Trasla|Kirlia|Guardevoir|Gehweiher|Maskeregen|Knilz|Kapilz|Bummelz|Muntier|Letarking|Nincada|Ninjask|Ninjatom|Flurmel|Krakeelo|Krawumms|Makuhita|Hariyama|Azurill|Nasgnet|Eneco|Enekoro|Zobiris|Flunkifer|Stollunior|Stollrak|Stolloss|Meditie|Meditalis|Frizelbliz|Voltenso|Plusle|Minun|Volbeat|Illumise|Roselia|Schluppuck|Schlukwech|Kanivanha|Tohaido|Wailmer|Wailord|Camaub|Camerupt|Qurtel|Spoink|Groink|Pandir|Knacklion|Vibrava|Libelldra|Tuska|Noktuska|Wablu|Altaria|Sengo|Vipitis|Lunastein|Sonnfel|Schmerbe|Welsar|Krebscorps|Krebutack|Puppance|Lepumentas|Liliep|Wielie|Anorith|Armaldo|Barschwa|Milotic|Formeo|Kecleon|Shuppet|Banette|Zwirrlicht|Zwirrklop|Tropius|Palimpalim|Absol|Isso|Schneppke|Firnontor|Seemops|Seejong|Walraisa|Perlu|Aalabyss|Saganabyss|Relicanth|Liebiskus|Kindwurm|Draschel|Brutalanda|Tanhel|Metang|Metagross|Regirock|Regice|Registeel|Latias|Latios|Kyogre|Groudon|Rayquaza|Jirachi|Deoxys|Chelast|Chelcarain|Chelterrar|Panflam|Panpyro|Panferno|Plinfa|Pliprin|Impoleon|Staralili|Staravia|Staraptor|Bidiza|Bidifas|Zirpurze|Zirpeise|Sheinux|Luxio|Luxtra|Knospi|Roserade|Koknodon|Rameidon|Schilterus|Bollterus|Burmy|Burmadame|Moterpel|Wadribie|Honweisel|Pachirisu|Bamelin|Bojelin|Kikugi|Kinoso|Schalellos|Gastrodon|Ambidiffel|Driftlon|Drifzepeli|Haspiror|Schlapor|Traunmagil|Kramshef|Charmian|Shnurgarst|Klingplim|Skunkapuh|Skuntank|Bronzel|Bronzong|Mobai|Pantimimi|Wonneira|Plaudagei|Kryppuk|Kaumalat|Knarksel|Knakrack|Mampfaxo|Riolu|Lucario|Hippopotas|Hippoterus|Pionskora|Piondragi|Glibunkel|Toxiquak|Venuflibis|Finneon|Lumineon|Mantirps|Shnebedeck|Rexblisar|Snibunna|Magnezone|Schlurplek|Rihornior|Tangoloss|Elevoltek|Magbrant|Togekiss|Yanmega|Folipurba|Glaziola|Skorgro|Mamutel|Porygon-Z|Galagladi|Voluminas|Zwirrfinst|Frosdedje|Rotom|Selfe|Vesprit|Tobutz|Dialga|Palkia|Heatran|Regigigas|Giratina|Cresselia|Phione|Manaphy|Darkrai|Shaymin|Arceus|Victini|Serpifeu|Efoserp|Serpiroyal|Floink|Ferkokel|Flambirex|Ottaro|Zwottronin|Admurai|Nagelotz|Kukmarda|Yorkleff|Terribark|Bissbark|Felilou|Kleoparda|Vegimak|Vegichita|Grillmak|Grillchita|Sodamak|Sodachita|Somniam|Somnivora|Dusselgurr|Navitaub|Fasasnob|Elezeba|Zebritz|Kiesling|Sedimantur|Brockoloss|Fleknoil|Fletiamo|Rotomurf|Stalobor|Ohrdoch|Praktibalk|Strepoli|Meistagrif|Schallquap|Mebrana|Branawarz|Jiutesto|Karadonis|Strawickl|Folikon|Matrifol|Toxiped|Rollum|Cerapendra|Waumboll|Elfun|Lilminip|Dressella|Barschuft|Ganovil|Rokkaiman|Rabigator|Flampion|Flampivian|Maracamba|Lithomith|Castellith|Zurrokex|Irokex|Symvolara|Makabaja|Echnatoll|Galapaflos|Karippas|Flapteryx|Aeropteryx|Unratütox|Deponitox|Zorua|Zoroark|Picochilla|Chillabell|Mollimorba|Hypnomorba|Morbitesse|Monozyto|Mitodos|Zytomega|Piccolente|Swaroness|Gelatini|Gelatroppo|Gelatwino|Sesokitz|Kronjuwild|Emolga|Laukaps|Cavalanzas|Tarnpignon|Hutsassa|Quabbel|Apoquallyp|Mamolida|Wattzapf|Voltula|Kastadur|Tentantel|Klikk|Kliklak|Klikdiklak|Zapplardin|Zapplalek|Zapplarang|Pygraulon|Megalon|Lichtel|Laternecto|Skelabra|Milza|Sharfax|Maxax|Petznief|Siberio|Frigometri|Schnuthelm|Hydragil|Flunschlik|Lin-Fu|Wie-Shu|Shardrago|Golbit|Golgantes|Gladiantri|Caesurio|Bisofank|Geronimatz|Washakwil|Skallyk|Grypheldis|Furnifraß|Fermicula|Kapuno|Duodino|Trikephalo|Ignivor|Ramoth|Kobalium|Terrakium|Viridium|Boreos|Voltolos|Reshiram|Zekrom|Demeteros|Kyurem|Keldeo|Meloetta|Genesect|Igamaro|Igastarnish|Brigaron|Fynx|Rutena|Fennexis|Froxy|Amphizel|Quajutsu|Scoppel|Grebbit|Dartiri|Dartignis|Fiaro|Purmel|Puponcho|Vivillon|Leufeo|Pyroleo|Flabébé|Floette|Florges|Mähikel|Chevrumm|Pam-Pam|Pandagro|Coiffwaff|Psiau|Psiaugon|Gramokles|Duokles|Durengard|Parfi|Parfinesse|Flauschling|Sabbaione|Iscalar|Calamanero|Bithora|Thanathora|Algitt|Tandrak|Scampisto|Wummer|Eguana|Elezard|Balgoras|Monargoras|Amarino|Amagarga|Feelinara|Resladero|Dedenne|Rocara|Viscora|Viscargot|Viscogon|Clavion|Paragoni|Trombork|Irrbis|Pumpdjinn|Arktip|Arktilas|eF-eM|UHaFnir|Xerneas|Yveltal|Zygarde|Diancie|Hoopa|Volcanion|Bauz|Arboretoss|Silvarro|Flamiau|Miezunder|Fuegro|Robball|Marikeck|Primarene|Peppeck|Trompeck|Tukanon|Mangunior|Manguspektor|Mabula|Akkup|Donarion|Krabbox|Krawell|Choreogel|Wommel|Bandelby|Wuffels|Wolwerock|Lusardin|Garstella|Aggrostella|Pampuli|Pampross|Araqua|Aranestro|Imantis|Mantidea|Bubungus|Lamellux|Molunk|Amfira|Velursi|Kosturso|Frubberl|Frubaila|Fruyal|Curelei|Kommandutan|Quartermak|Reißlaus|Tectass|Sankabuh|Colossand|Gufa|Typ:Null|Amigento|Meteno|Koalelu|Tortunator|Togedemaru|Mimigma|Knirfish|Sen-Long|Moruda|Miniras|Mediras|Grandiras|Kapu-Riki|Kapu-Fala|Kapu-Toro|Kapu-Kime|Cosmog|Cosmovum|Solgaleo|Lunala|Anego|Masskito|Schabelle|Voltriant|Kaguron|Katagami|Schlingking|Necrozma|Magearna|Marshadow|Venicro|Agoyon|Muramura|Kopplosio|Zeraora|Meltan|Melmetal|Chimpep|Chimstix|Gortrom|Hopplo|Kickerlo|Liberlo|Memmeon|Phlegleon|Intelleon|Raffel|Schlaraffel|Meikro|Kranoviz|Krarmor|Sensect|Keradar|Maritellit|Kleptifux|Gaunux|Cottini|Cottomi|Wolly|Zwollock|Kamehaps|Kamalm|Voldi|Bellektro|Klonkett|Wagong|Montecarbo|Knapfel|Drapfel|Schlapfel|Salanga|Sanaconda|Urgl|Pikuda|Barrakiefa|Toxel|Riffex|Thermopod|Infernopod|Klopptopus|Kaocto|Fatalitee|Mortipot|Brimova|Brimano|Silembrim|Bähmon|Pelzebub|Olangaar|Barrikadax|Mauzinger|Gorgasonn|Lauchzelot|Pantifrost|Oghnatoll|Hokumil|Pokusan|Legios|Britzigel|Snomnom|Mottineva|Humanolith|Kubuin|Servol|Morpeko|Kupfanti|Patinaraja|Lectragon|Lecryodon|Pescragon|Pescryodon|Duraludon|Grolldra|Phandra|Katapuldra|Zacian|Zamazenta|Endynalos|Dakuma|Wulaosu|Zarude|Regieleki|Regidrago|Polaross|Phantoross|Coronospa|Damythir|Axantor|Ursaluna|Salmagnis|Snieboss|Myriador|Cupidos|Felori|Feliospa|Maskagato|Krokel|Lokroko|Skelokrok|Kwaks|Fuentente|Bailonda|Ferkuli|Fragrunz|Tarundel|Spinsidias|Micrick|Lextremo|Pamo|Pamamo|Pamomamo|Zwieps|Famieps|Hefel|Backel|Olini|Olivinio|Olithena|Krawalloro|Geosali|Sedisal|Saltigant|Knarbon|Crimanzo|Azugladis|Blipp|Wampitz|Voltrel|Voltrean|Mobtiff|Mastifioso|Sproxi|Affiti|Weherba|Horrerba|Tentagra|Tenterra|Klibbe|Chilingel|Halupenjo|Relluk|Skarabaks|Flattutu|Psiopatra|Forgita|Tafforgita|Granforgita|Schligda|Schligdri|Adebom|Normifin|Delfinator|Knattox|Knattatox|Mopex|Schlurm|Lumispross|Lumiflora|Gruff|Friedwuff|Flaminkno|Flaniwal|Kolowal|Agiluza|Heerashai|Nigiragi|Epitaff|Suelord|Farigiraf|Dummimisel|Gladimperio|Riesenzahn|Brüllschweif|Wutpilz|Flatterhaar|Kriechflügel|Sandfell|Eisenrad|Eisenbündel|Eisenhand|Eisenhals|Eisenfalter|Eisendorn|Frospino|Cryospino|Espinodon|Gierspenst|Monetigo|Chongjian|Baojian|Dinglu|Yuyu|Donnersichel|Eisenkrieger|Koraidon|Miraidon|Windewoge|Eisenblatt|Sirapfel|Mortcha|Fatalitcha|Boninu|Benesaru|Beatori|Ogerpon|Briduradon|Hydrapfel|Keilflamme|Furienblitz|Eisenfels|Eisenhaupt|Terapagos|Infamomo|Deoxys (Angriff)|Deoxys (Verteidigung)|Deoxys (Initiative)|Burmadame (Sand)|Burmadame (Lumpen)|Shaymin (Zenit)|Ur-Giratina|Hitze-Rotom|Wasch-Rotom|Frost-Rotom|Wirbel-Rotom|Schneid-Rotom|Formeo (Sonne)|Formeo (Regen)|Formeo (Schnee)|Blauliniges Barschuft|Flampivian (Trance)|Meloetta (Tanz)|Boreos (Tiergeist)|Voltolos (Tiergeist)|Demeteros (Tiergeist)|Schwarzes Kyurem|Weißes Kyurem|Keldeo (Resolut)|Psiaugon ♀|Durengard (Klinge)|Irrbis (S)|Irrbis (L)|Irrbis (XL)|Pumpdjinn (S)|Pumpdjinn (L)|Pumpdjinn (XL)|Mega-Bisaflor|Mega-Glurak X|Mega-Glurak Y|Mega-Turtok|Mega-Simsala|Mega-Gengar|Mega-Kangama|Mega-Pinsir|Mega-Garados|Mega-Aerodactyl|Mega-Mewtu X|Mega-Mewtu Y|Mega-Ampharos|Mega-Scherox|Mega-Skaraborn|Mega-Hundemon|Mega-Despotar|Mega-Lohgock|Mega-Guardevoir|Mega-Flunkifer|Mega-Stolloss|Mega-Meditalis|Mega-Voltenso|Mega-Banette|Mega-Absol|Mega-Knakrack|Mega-Lucario|Mega-Rexblisar|Floette (Ewigblütler)|Mega-Latias|Mega-Latios|Mega-Sumpex|Mega-Gewaldro|Mega-Zobiris|Mega-Altaria|Mega-Galagladi|Mega-Ohrdoch|Mega-Tohaido|Mega-Lahmus|Mega-Stahlos|Mega-Tauboss|Mega-Firnontor|Mega-Diancie|Mega-Metagross|Proto-Kyogre|Proto-Groudon|Mega-Rayquaza|Entfesseltes Hoopa|Mega-Camerupt|Mega-Schlapor|Mega-Brutalanda|Mega-Bibor|Alola-Rattfratz|Alola-Rattikarl|Totem-Alola-Rattikarl|Alola-Raichu|Alola-Sandan|Alola-Sandamer|Alola-Vulpix|Alola-Vulnona|Alola-Digda|Alola-Digdri|Alola-Mauzi|Alola-Snobilikat|Alola-Kleinstein|Alola-Georok|Alola-Geowaz|Alola-Sleima|Alola-Sleimok|Alola-Kokowei|Alola-Knogga|Ash-Quajutsu|Zygarde (Optimum)|Totem-Manguspektor|Totem-Donarion|Choreogel (Cheerleading)|Choreogel (Hula)|Choreogel (Buyo)|Wolwerock (Nacht)|Lusardin (Schwarm)|Totem-Mantidea|Totem-Amfira|Meteno (Kern)|Mimigma (Entlarvt)|Totem-Mimigma (Getarnt)|Totem-Mimigma (Entlarvt)|Totem-Grandiras|Magearna (Originalfarbe)|Totem-Alola-Knogga|Totem-Bandelby|Wolwerock (Zwielicht)|Totem-Aranestro|Totem-Togedemaru|Necrozma (Abendmähne)|Necrozma (Morgenschwingen)|Ultra-Necrozma|Galar-Mauzi|Galar-Ponita|Galar-Gallopa|Galar-Flegmon|Galar-Lahmus|Galar-Porenta|Galar-Smogmog|Galar-Pantimos|Galar-Arktos|Galar-Zapdos|Galar-Lavados|Galar-Laschoking|Galar-Corasonn|Galar-Zigzachs|Galar-Geradaks|Galar-Flampion|Galar-Flampivian|Galar-Flampivian (Trance)|Galar-Makabaja|Galar-Flunschlik|Zygarde (10%)|Urgl (Schlingend)|Urgl (Stopfend)|Riffex (Tiefform)|Kubuin (Wohlfühlkopf)|Servol ♀|Morpeko (Kohldampf)|König Zacian|König Zamazenta|Unendynamax-Endynalos|Wulaosu (Fließend)|Papa Zarude|Coronospa (Schimmelreiter)|Coronospa (Rappenreiter)|Gigadynamax-Bisaflor|Gigadynamax-Glurak|Gigadynamax-Turtok|Gigadynamax-Smettbo|Gigadynamax-Pikachu|Gigadynamax-Mauzi|Gigadynamax-Machomei|Gigadynamax-Gengar|Gigadynamax-Kingler|Gigadynamax-Lapras|Gigadynamax-Evoli|Gigadynamax-Relaxo|Gigadynamax-Deponitox|Gigadynamax-Melmetal|Gigadynamax-Gortrom|Gigadynamax-Liberlo|Gigadynamax-Intelleon|Gigadynamax-Krarmor|Gigadynamax-Maritellit|Gigadynamax-Kamalm|Gigadynamax-Montecarbo|Gigadynamax-Drapfel|Gigadynamax-Schlapfel|Gigadynamax-Sanaconda|Gigadynamax-Riffex (Hochform)|Gigadynamax-Infernopod|Gigadynamax-Silembrim|Gigadynamax-Olangaar|Gigadynamax-Pokusan|Gigadynamax-Patinaraja|Gigadynamax-Duraludon|Gigadynamax-Wulaosu (Fokussiert)|Gigadynamax-Wulaosu (Fließend)|Gigadynamax-Riffex (Tiefform)|Hisui-Fukano|Hisui-Arkani|Hisui-Voltobal|Hisui-Lektrobal|Hisui-Tornupto|Hisui-Baldorfish|Hisui-Sniebel|Hisui-Admurai|Hisui-Dressella|Hisui-Zorua|Hisui-Zoroark|Hisui-Washakwil|Hisui-Viscargot|Hisui-Viscogon|Hisui-Arktilas|Hisui-Silvarro|Ur-Dialga|Ur-Palkia|Weißliniges Barschuft|Salmagnis ♀|Enamorus (Tiergeist)|Paldea-Tauros (Gefechtsrasse)|Paldea-Tauros (Flammenrasse)|Paldea-Tauros (Flutenrasse)|Paldea-Felino|Fragrunz ♀|Dummimisel (Dreisegmentform)|Delfinator (Heldenform)|Famieps (Dreierfamilie)|Gierspenst (Wanderform)|Blutmond-Ursaluna|Ogerpon (Brunnenmaske)|Ogerpon (Ofenmaske)|Ogerpon (Fundamentmaske)|Terapagos (Terakristall-Form)|Terapagos (Stellarform)|Mega-Pixi|Mega-Sarzenia|Mega-Starmie|Mega-Dragoran|Mega-Meganie|Mega-Impergator|Mega-Panzaeron|Mega-Frosdedje|Mega-Flambirex|Mega-Stalobor|Mega-Cerapendra|Mega-Irokex|Mega-Zapplarang|Mega-Skelabra|Mega-Brigaron|Mega-Fennexis|Mega-Quajutsu|Mega-Pyroleo|Mega-Floette|Mega-Calamanero|Mega-Thanathora|Mega-Tandrak|Mega-Resladero|Mega-Zygarde|Mega-Sen-Long|Mega-Legios|Mega-Raichu X|Mega-Raichu Y|Mega-Palimpalim|Mega-Absol Z|Mega-Staraptor|Mega-Knakrack Z|Mega-Lucario Z|Mega-Heatran|Mega-Darkrai|Mega-Golgantes|Mega-Psiaugon|Mega-Krawell|Mega-Tectass|Mega-Magearna|Mega-Magearna (Originalfarbe)|Mega-Zeraora|Mega-Halupenjo|Mega-Lumiflora|Mega-Nigiragi (Gebogen)|Mega-Nigiragi (Hängend)|Mega-Nigiragi (Gestreckt)|Mega-Espinodon".split("|");
+  const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  DEX.forEach((p,i)=>{p.de=DEN[i];p.keyde=norm(p.de);});
+  const TDE={Normal:"Normal",Fire:"Feuer",Water:"Wasser",Grass:"Pflanze",Electric:"Elektro",Ice:"Eis",Fighting:"Kampf",Poison:"Gift",Ground:"Boden",Flying:"Flug",Psychic:"Psycho",Bug:"Käfer",Rock:"Gestein",Ghost:"Geist",Dragon:"Drache",Dark:"Unlicht",Steel:"Stahl",Fairy:"Fee",None:"Kein"};
+  const STR={
+    en:{title:"DAILY POKÉMON WORDLE",intro:"Guess today's Pokémon from all 9 generations — Megas, regional, Gigantamax and other forms count as guesses too. Each guess shows how close you are.",
+      sStreak:"Day streak",sBest:"Best streak",sWins:"Solved",guessBtn:"GUESS",ph:"Type a Pokémon…",hName:"Pokémon",hT1:"Type 1",hT2:"Type 2",hGen:"Gen",hStage:"Stage",hH:"Height",hW:"Weight",
+      give:"Give up",giveArm:"Tap again to reveal",newp:"New Pokémon",reset:"Reset streaks & solved",resetArm:"Tap again to reset your stats",resetDone:"Stats reset",
+      count:n=>"GUESSES: "+n,win:(a,n)=>"✔ CORRECT! It's "+a+" — solved in "+n+(n===1?" guess":" guesses")+"!",
+      loseDaily:a=>"Today's Pokémon was "+a+". Tap New Pokémon to play again!",lose:a=>"It was "+a+". Tap New Pokémon to play again!",
+      wrong:a=>"✘ Not "+a+". Keep going!",pick:"Pick a Pokémon from the list",already:"You already guessed that one",picked:"New Pokémon picked. Start guessing!",
+      played:"You've played today's Pokémon. Here's a new one to guess!",gen:"Gen"},
+    de:{title:"TÄGLICHES POKÉMON-WORDLE",intro:"Errate das Pokémon des Tages aus allen 9 Generationen. Mega-, Regional-, Gigadynamax- und andere Formen zählen auch als Tipp. Jeder Tipp zeigt dir, wie nah du dran bist.",
+      sStreak:"Tage-Serie",sBest:"Beste Serie",sWins:"Gelöst",guessBtn:"RATEN",ph:"Pokémon eingeben…",hName:"Pokémon",hT1:"Typ 1",hT2:"Typ 2",hGen:"Gen",hStage:"Stufe",hH:"Größe",hW:"Gewicht",
+      give:"Aufgeben",giveArm:"Zum Aufdecken nochmal tippen",newp:"Neues Pokémon",reset:"Serien & Gelöst zurücksetzen",resetArm:"Zum Zurücksetzen nochmal tippen",resetDone:"Statistik zurückgesetzt",
+      count:n=>"TIPPS: "+n,win:(a,n)=>"✔ RICHTIG! Es ist "+a+". Gelöst mit "+n+(n===1?" Tipp":" Tipps")+"!",
+      loseDaily:a=>"Das Pokémon des Tages war "+a+". Tippe auf Neues Pokémon, um weiterzuspielen!",lose:a=>"Es war "+a+". Tippe auf Neues Pokémon, um weiterzuspielen!",
+      wrong:a=>"✘ Nicht "+a+". Weiter so!",pick:"Wähle ein Pokémon aus der Liste",already:"Das hast du schon geraten",picked:"Neues Pokémon gewählt. Leg los!",
+      played:"Du hast das Pokémon des Tages schon gespielt. Hier ist ein neues!",gen:"Gen"}};
+  let LANG="en";try{LANG=localStorage.getItem("pkdl-lang")||((navigator.language||"").toLowerCase().startsWith("de")?"de":"en");}catch(e){}
+  if(!STR[LANG])LANG="en";
+  const L=k=>STR[LANG][k];
+  const dn=p=>LANG==="de"?p.de:p.name;
+  const shy=t=>t.replace(/[A-Za-zÄÖÜäöüß]{11,}/g,w=>w.replace(/^(.{4,}?)(segment|maske|form|rasse|familie|farbe|reiter|schwingen|mähne|kopf|blütler|digung|kristall|dynamax)/i,"$1\u00AD$2").replace(/(.{4,})(form|maske|rasse|familie|farbe|reiter)$/,"$1\u00AD$2"));
+  const ty=t=>LANG==="de"?TDE[t]:t;
   const today=new Date(),dayKey=today.getFullYear()+"-"+(today.getMonth()+1)+"-"+today.getDate();
   let seed=0;for(const c of "rambo"+dayKey)seed=(seed*31+c.charCodeAt(0))>>>0;
   seed^=seed>>>13;seed=Math.imul(seed,2654435761)>>>0;
@@ -171,23 +203,23 @@ footer{text-align:center;color:var(--muted);font-size:13px}
     if(daily&&stats.last!==dayKey){stats.streak=won?(stats.last===yKey?stats.streak+1:1):0;stats.last=dayKey;}
     stats.best=Math.max(stats.best,stats.streak);saveStats();showStats();}
   const rs=document.getElementById("resetStats");let rsArmed=false,rsT;
-  rs.addEventListener("click",()=>{if(!rsArmed){rsArmed=true;rs.classList.add("armed");rs.textContent="Tap again to reset your stats";
-      rsT=setTimeout(()=>{rsArmed=false;rs.classList.remove("armed");rs.textContent="Reset streaks & solved";},3000);return;}
+  rs.addEventListener("click",()=>{if(!rsArmed){rsArmed=true;rs.classList.add("armed");rs.textContent=L("resetArm");
+      rsT=setTimeout(()=>{rsArmed=false;rs.classList.remove("armed");rs.textContent=L("reset");},3000);return;}
     clearTimeout(rsT);rsArmed=false;rs.classList.remove("armed");stats.streak=0;stats.best=0;stats.wins=0;saveStats();showStats();
-    rs.textContent="Stats reset";setTimeout(()=>{rs.textContent="Reset streaks & solved";},2000);});
+    rs.textContent=L("resetDone");setTimeout(()=>{rs.textContent=L("reset");},2000);});
   function save(){if(!daily)return;try{localStorage.setItem("pkdl",JSON.stringify({d:dayKey,g:guessed,done}))}catch(e){}}
   function cell(text,cls){const td=document.createElement("td");const m=/ ([↑↓])$/.exec(text);
     if(m){td.append(text.slice(0,-2));const a=document.createElement("span");a.className="arr";a.textContent=m[1];td.append(a);}
     else td.textContent=text;if(cls)td.className=cls;return td;}
   function num(a,b){return a===b?["hit",String(a)]:["",a+(b>a?" ↑":" ↓")];}
-  const fmt=(v,u)=>v==null?"???":(v/10).toFixed(1).replace(/\.0$/,"")+u;
+  const fmt=(v,u)=>{if(v==null)return"???";const t=(v/10).toFixed(1).replace(/\.0$/,"")+u;return LANG==="de"?t.replace(".",","):t;};
   function meas(a,b,u){if(a===b)return["hit",fmt(a,u)];if(a==null||b==null)return["",fmt(a,u)];return["",fmt(a,u)+(b>a?" ↑":" ↓")];}
   function addRow(p,anim){const tr=document.createElement("tr");
-    const ok=p.name===ANS.name;const nm=cell(p.name,"name "+(ok?"right":"wrong"));tr.appendChild(nm);if(ok)tr.className="win";const dx=num(p.num,ANS.num);
+    const ok=p.name===ANS.name;const nm=cell(LANG==="de"?shy(p.de):p.name,"name "+(ok?"right":"wrong"));tr.appendChild(nm);if(ok)tr.className="win";const dx=num(p.num,ANS.num);
     const t1=p.t1===ANS.t1?"hit":(p.t1===ANS.t2?"near":"");
     const t2=p.t2===ANS.t2?"hit":(p.t2!=="None"&&p.t2===ANS.t1?"near":"");
     const g=num(p.gen,ANS.gen),s=num(p.stage,ANS.stage),h=meas(p.h,ANS.h,"m"),w=meas(p.w,ANS.w,"kg");
-    [[p.t1,t1],[p.t2,t2],[g[1],g[0]],[s[1],s[0]],[h[1],h[0]],[w[1],w[0]]].forEach(([v,c],i)=>{const td=cell(v,c||"miss");if(anim){td.classList.add("flip");td.style.animationDelay=(i*0.08)+"s";}tr.appendChild(td);});
+    [[ty(p.t1),t1],[ty(p.t2),t2],[g[1],g[0]],[s[1],s[0]],[h[1],h[0]],[w[1],w[0]]].forEach(([v,c],i)=>{const td=cell(v,c||"miss");if(anim){td.classList.add("flip");td.style.animationDelay=(i*0.08)+"s";}tr.appendChild(td);});
     rows.prepend(tr);tr.querySelectorAll("td").forEach(fit);}
   function fit(td){td.style.fontSize="";let s=parseFloat(getComputedStyle(td).fontSize);
     while(td.scrollWidth>td.clientWidth+0.5&&s>7){s-=0.5;td.style.fontSize=s+"px";}}
@@ -195,24 +227,25 @@ footer{text-align:center;color:var(--muted);font-size:13px}
   let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fitAll,150);});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
   requestAnimationFrame(fitAll);
-  function status(){count.textContent=guessed.length?("GUESSES: "+guessed.length):"";
+  function status(){count.textContent=guessed.length?L("count")(guessed.length):"";
     if(done){inp.disabled=true;give.hidden=true;
       const won=guessed[guessed.length-1]===ANS.name;
       msg.className="msg "+(won?"win":"lose");
-      msg.textContent=won?("✔ CORRECT! It's "+ANS.name+" — solved in "+guessed.length+(guessed.length===1?" guess":" guesses")+"!"):((daily?"Today's Pokémon was ":"It was ")+ANS.name+". Tap New Pokémon to play again!");}
+      msg.textContent=won?L("win")(dn(ANS),guessed.length):(daily?L("loseDaily"):L("lose"))(dn(ANS));}
     else{inp.disabled=false;give.hidden=false;}}
   function guess(p){if(done||!p||guessed.includes(p.name))return;
     guessed.push(p.name);addRow(p,true);inp.value="";hide();
-    if(p.name===ANS.name){done=true;finish(true);}else msg.textContent="✘ Not "+p.name+". Keep going!";
+    if(p.name===ANS.name){done=true;finish(true);}else msg.textContent=L("wrong")(dn(p));
     status();save();}
   function hide(){sugg.hidden=true;inp.setAttribute("aria-expanded","false");}
   function show(){const q=inp.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     if(!q){hide();return;}
-    const pre=DEX.filter(p=>p.key.startsWith(q)),con=DEX.filter(p=>!p.key.startsWith(q)&&p.key.includes(q));
-    list=pre.concat(con).filter(p=>!guessed.includes(p.name)).slice(0,8);sel=0;
+    const k1=p=>LANG==="de"?p.keyde:p.key,k2=p=>LANG==="de"?p.key:p.keyde;
+    const pre=DEX.filter(p=>k1(p).startsWith(q)),pre2=DEX.filter(p=>!k1(p).startsWith(q)&&k2(p).startsWith(q)),con=DEX.filter(p=>!k1(p).startsWith(q)&&!k2(p).startsWith(q)&&(k1(p).includes(q)||k2(p).includes(q)));
+    list=pre.concat(pre2,con).filter(p=>!guessed.includes(p.name)).slice(0,8);sel=0;
     sugg.innerHTML="";if(!list.length){hide();return;}
-    list.forEach((p,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.textContent=p.name;
-      const sm=document.createElement("small");sm.textContent="Gen "+p.gen;li.appendChild(sm);if(i===sel)li.className="on";
+    list.forEach((p,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.textContent=dn(p);
+      const sm=document.createElement("small");sm.textContent=L("gen")+" "+p.gen;li.appendChild(sm);if(i===sel)li.className="on";
       li.addEventListener("mousedown",ev=>{ev.preventDefault();guess(p);});sugg.appendChild(li);});
     sugg.hidden=false;inp.setAttribute("aria-expanded","true");}
   function mark(){[...sugg.children].forEach((li,i)=>li.classList.toggle("on",i===sel));}
@@ -224,22 +257,32 @@ footer{text-align:center;color:var(--muted);font-size:13px}
     else if(e.key==="Escape")hide();});
   document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();
     if(!sugg.hidden&&list[sel]){guess(list[sel]);return;}
-    const q=inp.value.trim().toLowerCase();const p=DEX.find(x=>x.name.toLowerCase()===q);
-    if(!p){msg.textContent="Pick a Pokémon from the list";return;}
-    if(guessed.includes(p.name)){msg.textContent="You already guessed that one";return;}
+    const q=norm(inp.value.trim());const p=DEX.find(x=>x.key===q||x.keyde===q);
+    if(!p){msg.textContent=L("pick");return;}
+    if(guessed.includes(p.name)){msg.textContent=L("already");return;}
     guess(p);});
   let armed=false;
   document.getElementById("newp").addEventListener("click",()=>{let p;do{p=DEX[Math.floor(Math.random()*NBASE)];}while(p===ANS);
-    ANS=p;daily=false;guessed=[];done=false;rows.innerHTML="";armed=false;give.textContent="Give up";
-    msg.className="msg";msg.textContent="New Pokémon picked. Start guessing!";status();inp.value="";inp.focus();});
-  give.addEventListener("click",()=>{if(!armed){armed=true;give.textContent="Tap again to reveal";setTimeout(()=>{armed=false;give.textContent="Give up";},3000);return;}
+    ANS=p;daily=false;guessed=[];done=false;rows.innerHTML="";armed=false;give.textContent=L("give");
+    msg.className="msg";msg.textContent=L("picked");status();inp.value="";inp.focus();});
+  give.addEventListener("click",()=>{if(!armed){armed=true;give.textContent=L("giveArm");setTimeout(()=>{armed=false;give.textContent=L("give");},3000);return;}
     done=true;finish(false);status();save();});
   let playedToday=stats.last===dayKey;
   try{const s=JSON.parse(localStorage.getItem("pkdl")||"null");
     if(s&&s.d===dayKey){if(s.done)playedToday=true;
       else s.g.forEach(n=>{const p=DEX.find(x=>x.name===n);if(p){guessed.push(n);addRow(p,false);}});}}catch(e){}
+  function applyLang(){document.documentElement.lang=LANG;
+    document.querySelectorAll(".game [data-i]").forEach(el=>{el.textContent=L(el.dataset.i);});
+    inp.placeholder=L("ph");inp.setAttribute("aria-label",LANG==="de"?"Pokémon-Name":"Pokémon name");
+    if(!armed)give.textContent=L("give");document.getElementById("newp").textContent=L("newp");if(!rsArmed)rs.textContent=L("reset");
+    document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===LANG)));
+    rows.innerHTML="";guessed.forEach(n=>{const p=DEX.find(x=>x.name===n);if(p)addRow(p,false);});
+    if(!done&&msg.textContent)msg.textContent="";status();hide();fitAll();}
+  document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{if(LANG===b.dataset.l)return;LANG=b.dataset.l;
+    try{localStorage.setItem("pkdl-lang",LANG);}catch(e){}applyLang();}));
+  applyLang();
   showStats();status();
-  if(playedToday){document.getElementById("newp").click();inp.blur();msg.textContent="You've played today's Pokémon. Here's a new one to guess!";}
+  if(playedToday){document.getElementById("newp").click();inp.blur();msg.textContent=L("played");}
 })();
 </script>
 
