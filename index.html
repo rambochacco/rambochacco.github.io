@@ -51,7 +51,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,8vw,40px);let
 .l-twitch .ic{background:var(--violet)} .l-twitch:hover,.l-twitch:focus-visible{border-color:var(--violet);box-shadow:0 6px 24px rgba(155,92,255,.3)}
 .l-tiktok .ic{background:var(--red)} .l-tiktok:hover,.l-tiktok:focus-visible{border-color:var(--red);box-shadow:0 6px 24px rgba(255,61,90,.3)}
 .l-insta .ic{background:var(--blue)} .l-insta:hover,.l-insta:focus-visible{border-color:var(--blue);box-shadow:0 6px 24px rgba(61,139,255,.3)}
-.game{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 6px;width:min(720px,calc(100vw - 12px));align-self:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .game h2{font-family:var(--display);font-size:20px;margin:0;letter-spacing:.04em}
 .game p{margin:0;color:var(--muted);font-size:14px;text-align:center}
 .guess{position:relative;width:100%;display:flex;gap:8px}
@@ -67,11 +67,16 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,8vw,40px);let
 .sugg li{padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:500}
 .sugg li small{color:var(--muted);margin-left:6px;font-weight:400}
 .sugg li.on,.sugg li:hover{background:#2c2245}
-.tbl{width:100%;overflow-x:auto}
-table{border-collapse:separate;border-spacing:4px;width:100%;min-width:560px;font-size:13px}
-th{font:700 11px var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:2px 0}
-td{text-align:center;white-space:nowrap;padding:10px 4px;border-radius:8px;font-weight:600;background:#2a2340;color:var(--fg)}
-td.name{text-align:left;font-family:var(--display);font-size:14px;padding-left:10px;color:#fff}
+.tbl{width:100%}
+.game>p,.game .stats,.game .guess{max-width:calc(100% - 12px)}
+table{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:12px}
+th{font:700 clamp(8px,2.4vw,9px) var(--display);text-transform:uppercase;letter-spacing:0;color:var(--muted);padding:2px 0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:clip;vertical-align:bottom}
+th:nth-child(1){width:22%}th:nth-child(2),th:nth-child(3){width:14%}th:nth-child(4){width:8%}th:nth-child(5){width:9%}th:nth-child(6){width:14%}th:nth-child(7){width:19%}
+td{text-align:center;padding:8px 2px;border-radius:7px;font-weight:600;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;vertical-align:middle;background:#2a2340;color:var(--fg)}
+td .arr{display:inline-block;font-family:var(--body);font-weight:800;font-size:1.4em;line-height:1;margin-left:1px;vertical-align:-.08em}
+td.name{text-align:left;font-family:var(--display);font-size:12px;padding-left:6px;color:#fff;white-space:normal;overflow-wrap:normal}
+@media (min-width:470px){th{font-size:10px;letter-spacing:.06em}td{font-size:12px;padding:9px 3px}td.name{font-size:13px}}
+@media (min-width:620px){.game{padding:24px 18px}table{border-spacing:4px}th{font-size:11px}td{font-size:14px;padding:11px 4px}td.name{font-size:15px}}
 td.name.wrong{background:var(--red)}
 td.name.right{background:var(--green);color:#0d0a17}
 tr.win td{box-shadow:0 0 0 2px var(--green)}
@@ -86,7 +91,10 @@ td.flip{animation:flip .35s ease both}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 .stats div{background:#0f0b1c;border:1px solid var(--line);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats b{font:700 24px var(--display);line-height:1.1;font-variant-numeric:tabular-nums}
-.stats span{font:700 10px var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:center}
+.reset{background:none;border:0;color:var(--muted);font:600 12px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 8px}
+.reset.armed{color:var(--red)}
+.reset:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.stats span{font:700 10px var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;max-width:100%}
 #stStreak{color:var(--red)} #stBest{color:var(--violet)} #stWins{color:var(--blue)}
 .msg{min-height:22px;font-weight:600;font-size:14px;color:var(--blue);text-align:center}
 footer{text-align:center;color:var(--muted);font-size:13px}
@@ -128,6 +136,7 @@ footer{text-align:center;color:var(--muted);font-size:13px}
     <div class="tbl"><table><thead><tr><th>Pokémon</th><th>Type 1</th><th>Type 2</th><th>Gen</th><th>Stage</th><th>Height</th><th>Weight</th></tr></thead><tbody id="rows"></tbody></table></div>
     <div class="count" id="count"></div>
     <div class="acts"><button class="btn ghost" type="button" id="give">Give up</button><button class="btn ghost new" type="button" id="newp">New Pokémon</button></div>
+    <button class="reset" type="button" id="resetStats">Reset streaks &amp; solved</button>
   </section>
 
 </div>
@@ -161,10 +170,17 @@ footer{text-align:center;color:var(--muted);font-size:13px}
   function finish(won){if(won)stats.wins++;
     if(daily&&stats.last!==dayKey){stats.streak=won?(stats.last===yKey?stats.streak+1:1):0;stats.last=dayKey;}
     stats.best=Math.max(stats.best,stats.streak);saveStats();showStats();}
+  const rs=document.getElementById("resetStats");let rsArmed=false,rsT;
+  rs.addEventListener("click",()=>{if(!rsArmed){rsArmed=true;rs.classList.add("armed");rs.textContent="Tap again to reset your stats";
+      rsT=setTimeout(()=>{rsArmed=false;rs.classList.remove("armed");rs.textContent="Reset streaks & solved";},3000);return;}
+    clearTimeout(rsT);rsArmed=false;rs.classList.remove("armed");stats.streak=0;stats.best=0;stats.wins=0;saveStats();showStats();
+    rs.textContent="Stats reset";setTimeout(()=>{rs.textContent="Reset streaks & solved";},2000);});
   function save(){if(!daily)return;try{localStorage.setItem("pkdl",JSON.stringify({d:dayKey,g:guessed,done}))}catch(e){}}
-  function cell(text,cls){const td=document.createElement("td");td.textContent=text;if(cls)td.className=cls;return td;}
+  function cell(text,cls){const td=document.createElement("td");const m=/ ([↑↓])$/.exec(text);
+    if(m){td.append(text.slice(0,-2));const a=document.createElement("span");a.className="arr";a.textContent=m[1];td.append(a);}
+    else td.textContent=text;if(cls)td.className=cls;return td;}
   function num(a,b){return a===b?["hit",String(a)]:["",a+(b>a?" ↑":" ↓")];}
-  const fmt=(v,u)=>v==null?"???":(v/10).toFixed(1)+" "+u;
+  const fmt=(v,u)=>v==null?"???":(v/10).toFixed(1).replace(/\.0$/,"")+u;
   function meas(a,b,u){if(a===b)return["hit",fmt(a,u)];if(a==null||b==null)return["",fmt(a,u)];return["",fmt(a,u)+(b>a?" ↑":" ↓")];}
   function addRow(p,anim){const tr=document.createElement("tr");
     const ok=p.name===ANS.name;const nm=cell(p.name,"name "+(ok?"right":"wrong"));tr.appendChild(nm);if(ok)tr.className="win";const dx=num(p.num,ANS.num);
@@ -172,7 +188,13 @@ footer{text-align:center;color:var(--muted);font-size:13px}
     const t2=p.t2===ANS.t2?"hit":(p.t2!=="None"&&p.t2===ANS.t1?"near":"");
     const g=num(p.gen,ANS.gen),s=num(p.stage,ANS.stage),h=meas(p.h,ANS.h,"m"),w=meas(p.w,ANS.w,"kg");
     [[p.t1,t1],[p.t2,t2],[g[1],g[0]],[s[1],s[0]],[h[1],h[0]],[w[1],w[0]]].forEach(([v,c],i)=>{const td=cell(v,c||"miss");if(anim){td.classList.add("flip");td.style.animationDelay=(i*0.08)+"s";}tr.appendChild(td);});
-    rows.prepend(tr);}
+    rows.prepend(tr);tr.querySelectorAll("td").forEach(fit);}
+  function fit(td){td.style.fontSize="";let s=parseFloat(getComputedStyle(td).fontSize);
+    while(td.scrollWidth>td.clientWidth+0.5&&s>7){s-=0.5;td.style.fontSize=s+"px";}}
+  const fitAll=()=>document.querySelectorAll(".game th,.game td,.stats span").forEach(fit);
+  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fitAll,150);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+  requestAnimationFrame(fitAll);
   function status(){count.textContent=guessed.length?("GUESSES: "+guessed.length):"";
     if(done){inp.disabled=true;give.hidden=true;
       const won=guessed[guessed.length-1]===ANS.name;
